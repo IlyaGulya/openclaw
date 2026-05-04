@@ -270,6 +270,45 @@ describe("message hook mappers", () => {
     expect(Object.isFrozen(sentEvent.trace)).toBe(true);
   });
 
+  it("propagates reply metadata into canonical and inbound claim payloads", () => {
+    const canonical = deriveInboundMessageHookContext(
+      makeInboundCtx({
+        ReplyToId: "8675309",
+        ReplyToBody: "earlier bot turn",
+        ReplyToSender: "bot",
+        ReplyToSenderId: "9999",
+        ReplyToSenderUsername: "nppclawbot",
+        IsReplyToBot: true,
+      }),
+    );
+
+    expect(canonical.replyToId).toBe("8675309");
+    expect(canonical.replyToSenderId).toBe("9999");
+    expect(canonical.replyToSenderUsername).toBe("nppclawbot");
+    expect(canonical.isReplyToBot).toBe(true);
+
+    const claimEvent = toPluginInboundClaimEvent(canonical, { wasMentioned: false });
+    expect(claimEvent.replyToId).toBe("8675309");
+    expect(claimEvent.replyToSenderId).toBe("9999");
+    expect(claimEvent.replyToSenderUsername).toBe("nppclawbot");
+    expect(claimEvent.isReplyToBot).toBe(true);
+  });
+
+  it("leaves reply metadata undefined when the message is not a reply", () => {
+    const canonical = deriveInboundMessageHookContext(makeInboundCtx());
+
+    expect(canonical.replyToId).toBeUndefined();
+    expect(canonical.replyToSenderId).toBeUndefined();
+    expect(canonical.replyToSenderUsername).toBeUndefined();
+    expect(canonical.isReplyToBot).toBeUndefined();
+
+    const claimEvent = toPluginInboundClaimEvent(canonical);
+    expect(claimEvent.replyToId).toBeUndefined();
+    expect(claimEvent.replyToSenderId).toBeUndefined();
+    expect(claimEvent.replyToSenderUsername).toBeUndefined();
+    expect(claimEvent.isReplyToBot).toBeUndefined();
+  });
+
   it("uses channel plugin claim resolvers for grouped conversations", () => {
     const canonical = deriveInboundMessageHookContext(
       makeInboundCtx({

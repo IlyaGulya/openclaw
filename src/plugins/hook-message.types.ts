@@ -47,6 +47,18 @@ export type PluginHookInboundClaimEvent = {
   isGroup: boolean;
   commandAuthorized?: boolean;
   wasMentioned?: boolean;
+  /** Provider-native id of the message this inbound message replies to, when applicable. */
+  replyToId?: string;
+  /** Sender id of the reply target. */
+  replyToSenderId?: string;
+  /** Sender username of the reply target. */
+  replyToSenderUsername?: string;
+  /**
+   * True when this inbound message is a reply to a message previously sent by this bot.
+   * Channels that can identify the bot's own outbound messages set this; others
+   * leave it undefined.
+   */
+  isReplyToBot?: boolean;
   metadata?: Record<string, unknown>;
 };
 

@@ -336,6 +336,27 @@ Decision rules:
 - Rewritten `content` continues to lower-priority hooks unless a later hook
   cancels delivery.
 
+### Inbound dispatch decisions
+
+`inbound_claim` and `before_dispatch` events expose typed reply metadata for
+gating decisions that need to distinguish replies-to-bot from third-party
+replies and unaddressed group chatter:
+
+- `replyToId` — provider-native id of the message this inbound replies to.
+- `replyToSenderId` — sender id of the reply target.
+- `replyToSenderUsername` — sender username of the reply target.
+- `isReplyToBot` — `true` when this inbound replies to a message previously
+  sent by the bot. Channels that can identify their own outbound messages
+  populate this; channels that cannot leave it `undefined`.
+- `wasMentioned` (also surfaced on `before_dispatch`) — `true` when the
+  inbound text explicitly mentioned the bot. Implicit mentions
+  (reply-to-bot, allowed wake-word patterns) feed channel-side gating but
+  are not folded into this flag, so plugins can make their own decisions.
+
+Use these fields to opt into your own gating policy without parsing channel
+envelopes. A common pattern: always allow `wasMentioned` or `isReplyToBot`,
+then apply a probabilistic or rate-limited gate to the remainder.
+
 ## Install hooks
 
 `before_install` runs after the built-in scan for skill and plugin installs.

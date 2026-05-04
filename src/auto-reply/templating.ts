@@ -96,6 +96,10 @@ export type MsgContext = {
   ReplyToIdFull?: string;
   ReplyToBody?: string;
   ReplyToSender?: string;
+  ReplyToSenderId?: string;
+  ReplyToSenderUsername?: string;
+  /** True when the inbound message replies to a message previously sent by this bot. */
+  IsReplyToBot?: boolean;
   ReplyToIsQuote?: boolean;
   /** Forward origin from the reply target (when reply_to_message is a forwarded message). */
   ReplyToForwardedFrom?: string;

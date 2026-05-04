@@ -981,6 +981,11 @@ export async function dispatchReplyFromConfig(
           senderId: hookContext.senderId,
           isGroup: hookContext.isGroup,
           timestamp: hookContext.timestamp,
+          wasMentioned: typeof ctx.WasMentioned === "boolean" ? ctx.WasMentioned : undefined,
+          replyToId: hookContext.replyToId,
+          replyToSenderId: hookContext.replyToSenderId,
+          replyToSenderUsername: hookContext.replyToSenderUsername,
+          isReplyToBot: hookContext.isReplyToBot,
         },
         {
           channelId: hookContext.channelId,

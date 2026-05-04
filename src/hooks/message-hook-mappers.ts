@@ -59,6 +59,18 @@ export type CanonicalInboundMessageHookContext = {
   isGroup: boolean;
   groupId?: string;
   topicName?: string;
+  /** Provider-native id of the message this inbound message replies to, when applicable. */
+  replyToId?: string;
+  /** Sender id of the reply target. */
+  replyToSenderId?: string;
+  /** Sender username of the reply target. */
+  replyToSenderUsername?: string;
+  /**
+   * True when this inbound message is a reply to a message previously sent by this bot.
+   * Channels that can identify the bot's own outbound messages should set this; others
+   * leave it undefined.
+   */
+  isReplyToBot?: boolean;
   trace?: DiagnosticTraceContext;
   callDepth?: number;
 };
@@ -158,6 +170,10 @@ export function deriveInboundMessageHookContext(
     isGroup,
     groupId: isGroup ? conversationId : undefined,
     topicName: ctx.TopicName,
+    replyToId: ctx.ReplyToId,
+    replyToSenderId: ctx.ReplyToSenderId,
+    replyToSenderUsername: ctx.ReplyToSenderUsername,
+    isReplyToBot: ctx.IsReplyToBot,
   };
 }
 
@@ -333,6 +349,10 @@ export function toPluginInboundClaimEvent(
     isGroup: canonical.isGroup,
     commandAuthorized: extras?.commandAuthorized,
     wasMentioned: extras?.wasMentioned,
+    replyToId: canonical.replyToId,
+    replyToSenderId: canonical.replyToSenderId,
+    replyToSenderUsername: canonical.replyToSenderUsername,
+    isReplyToBot: canonical.isReplyToBot,
     metadata: {
       from: canonical.from,
       to: canonical.to,

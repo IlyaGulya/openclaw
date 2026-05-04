@@ -355,6 +355,14 @@ export async function buildTelegramInboundContextPayload(params: {
     ReplyToId: visibleReplyTarget?.id,
     ReplyToBody: visibleReplyTarget?.body,
     ReplyToSender: visibleReplyTarget?.sender,
+    ReplyToSenderId: visibleReplyTarget?.senderId,
+    ReplyToSenderUsername: visibleReplyTarget?.senderUsername,
+    IsReplyToBot:
+      visibleReplyTarget?.senderId != null &&
+      primaryCtx.me?.id != null &&
+      visibleReplyTarget.senderId === String(primaryCtx.me.id)
+        ? true
+        : undefined,
     ReplyToIsQuote: visibleReplyTarget?.kind === "quote" ? true : undefined,
     ReplyToIsExternal: visibleReplyTarget?.source === "external_reply" ? true : undefined,
     ReplyToQuoteText: visibleReplyTarget?.quoteText,
